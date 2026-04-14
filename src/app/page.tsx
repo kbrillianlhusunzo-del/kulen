@@ -9,8 +9,10 @@ import { ChannelList } from './lib/ChannelList';
 import { CommunityList } from './lib/CommunityList';
 import { GroupList } from './lib/GroupList';
 import { DetailView } from './lib/DetailView';
-import { chatData, channels, communities, groups } from './lib/data';
-import type { Message, TabType, Channel, Community, Group } from './lib/types';
+import { Modal } from './lib/Modal';
+import { ShareButton } from './lib/ShareButton';
+import { chatData as initialChatData, channels as initialChannels, communities as initialCommunities, groups as initialGroups } from './lib/data';
+import type { Message, TabType, Channel, Community, Group, Contact } from './lib/types';
 
 type ViewState = 'list' | 'detail' | 'chat';
 
@@ -24,10 +26,17 @@ export default function Home() {
   const [selectedGroupId, setSelectedGroupId] = useState<number | null>(null);
   const [mobileView, setMobileView] = useState<ViewState>('list');
   const [isMobile, setIsMobile] = useState(false);
-  const [messages, setMessages] = useState(chatData.messages);
-  const [contacts, setContacts] = useState(chatData.contacts);
+  const [showAddModal, setShowAddModal] = useState(false);
+  const [messages, setMessages] = useState(initialChatData.messages);
+  const [contacts, setContacts] = useState(initialChatData.contacts);
+  const [channels, setChannels] = useState<Channel[]>(initialChannels);
+  const [communities, setCommunities] = useState<Community[]>(initialCommunities);
+  const [groups, setGroups] = useState<Group[]>(initialGroups);
 
   const selectedContact = contacts.find(c => c.id === selectedContactId) || null;
+  const selectedChannel = channels.find(c => c.id === selectedChannelId) || null;
+  const selectedCommunity = communities.find(c => c.id === selectedCommunityId) || null;
+  const selectedGroup = groups.find(g => g.id === selectedGroupId) || null;
   const currentMessages = selectedContactId ? messages[selectedContactId] || [] : [];
 
   useEffect(() => {
@@ -49,7 +58,6 @@ export default function Home() {
   const handleSelectContact = useCallback((id: number) => {
     setSelectedContactId(id);
     setMobileView('chat');
-    
     setContacts(prev => prev.map(c => 
       c.id === id ? { ...c, unread: 0 } : c
     ));
@@ -110,6 +118,53 @@ export default function Home() {
     ));
   }, [selectedContactId]);
 
+  const handleAddNew = useCallback((data: { name: string; description?: string }) => {
+    const now = new Date();
+    const timeStr = now.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit', hour12: true });
+
+    if (activeTab === 'chats') {
+      const newId = Math.max(...contacts.map(c => c.id), 0) + 1;
+      const newContact = {
+        id: newId,
+        name: data.name,
+        avatar: null,
+        online: true,
+        lastMessage: 'New chat started',
+        lastMessageTime: timeStr,
+        unread: 0,
+      };
+      setContacts(prev => [newContact, ...prev]);
+      setMessages(prev => ({ ...prev, [newId]: [] }));
+    } else if (activeTab === 'channels') {
+      const newChannel: Channel = {
+        id: Date.now(),
+        name: data.name,
+        description: data.description || 'New channel',
+        subscribers: 1,
+        lastBroadcast: 'Just now',
+      };
+      setChannels(prev => [newChannel, ...prev]);
+    } else if (activeTab === 'communities') {
+      const newCommunity: Community = {
+        id: Date.now(),
+        name: data.name,
+        description: data.description || 'New community',
+        members: 1,
+        groups: 1,
+      };
+      setCommunities(prev => [newCommunity, ...prev]);
+    } else if (activeTab === 'groups') {
+      const newGroup: Group = {
+        id: Date.now(),
+        name: data.name,
+        participants: 1,
+        lastActivity: 'Just now',
+        admin: 'You',
+      };
+      setGroups(prev => [newGroup, ...prev]);
+    }
+  }, [activeTab, contacts]);
+
   const getUnreadCounts = () => ({
     chats: contacts.reduce((sum, c) => sum + c.unread, 0),
     channels: 0,
@@ -132,7 +187,7 @@ export default function Home() {
       case 'channels':
         return (
           <ChannelList
-            channels={channels as Channel[]}
+            channels={channels}
             selectedId={selectedChannelId}
             onSelect={handleSelectChannel}
           />
@@ -140,7 +195,7 @@ export default function Home() {
       case 'communities':
         return (
           <CommunityList
-            communities={communities as Community[]}
+            communities={communities}
             selectedId={selectedCommunityId}
             onSelect={handleSelectCommunity}
           />
@@ -148,7 +203,7 @@ export default function Home() {
       case 'groups':
         return (
           <GroupList
-            groups={groups as Group[]}
+            groups={groups}
             selectedId={selectedGroupId}
             onSelect={handleSelectGroup}
           />
@@ -166,34 +221,31 @@ export default function Home() {
             onBack={handleBackChat}
             showBack={isMobile}
           />
-          {selectedContact && (
-            <MessageInput onSend={handleSendMessage} disabled={!selectedContact} />
-          )}
+          <MessageInput onSend={handleSendMessage} disabled={!selectedContact} />
         </div>
       ) : null,
-      channels: selectedChannelId ? (
+      channels: selectedChannel ? (
         <DetailView
           type="channel"
-          channel={channels.find(c => c.id === selectedChannelId)}
+          channel={selectedChannel}
           onBack={handleBackList}
         />
       ) : null,
-      communities: selectedCommunityId ? (
+      communities: selectedCommunity ? (
         <DetailView
           type="community"
-          community={communities.find(c => c.id === selectedCommunityId)}
+          community={selectedCommunity}
           onBack={handleBackList}
         />
       ) : null,
-      groups: selectedGroupId ? (
+      groups: selectedGroup ? (
         <DetailView
           type="group"
-          group={groups.find(g => g.id === selectedGroupId)}
+          group={selectedGroup}
           onBack={handleBackList}
         />
       ) : null,
     };
-
     return detailList[activeTab];
   };
 
@@ -225,6 +277,14 @@ export default function Home() {
       <div className="flex items-center gap-3 px-4 py-3 border-b border-[#2F3C43]">
         <h1 className="text-xl font-semibold text-white">{titles[activeTab]}</h1>
         <div className="flex-1" />
+        <button 
+          onClick={() => setShowAddModal(true)}
+          className="p-2 hover:bg-[#2F3C43] rounded-full transition-colors"
+        >
+          <svg className="w-6 h-6 text-[#00A884]" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4v16m8-8H4" />
+          </svg>
+        </button>
         <button className="p-2 hover:bg-[#2F3C43] rounded-full transition-colors">
           <svg className="w-6 h-6 text-[#8696A1]" fill="none" viewBox="0 0 24 24" stroke="currentColor">
             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
@@ -235,6 +295,36 @@ export default function Home() {
             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 5v.01M12 12v.01M12 19v.01M12 6a1 1 0 110-2 1 1 0 010 2zm0 7a1 1 0 110-2 1 1 0 010 2zm0 7a1 1 0 110-2 1 1 0 010 2z" />
           </svg>
         </button>
+      </div>
+    );
+  };
+
+  const renderDetailHeader = () => {
+    const activeItem = selectedChannel || selectedCommunity || selectedGroup || selectedContact;
+    if (!activeItem) return null;
+
+    const name = (activeItem as Channel).name || (activeItem as Contact).name;
+
+    return (
+      <div className="flex items-center gap-3 px-4 py-3 border-b border-[#2F3C43]">
+        <button 
+          onClick={handleBackChat}
+          className="p-2 -ml-2 hover:bg-[#2F3C43] rounded-full transition-colors"
+        >
+          <svg className="w-6 h-6 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 19l-7-7 7-7" />
+          </svg>
+        </button>
+        <div className="w-10 h-10 rounded-full bg-[#00A884] flex items-center justify-center text-white font-bold">
+          {String(name).charAt(0)}
+        </div>
+        <div className="flex-1 min-w-0">
+          <h2 className="font-semibold text-white truncate">{name}</h2>
+        </div>
+        <ShareButton 
+          type={activeTab === 'chats' ? 'chat' : activeTab === 'channels' ? 'channel' : activeTab === 'communities' ? 'community' : 'group'} 
+          item={activeItem}
+        />
       </div>
     );
   };
@@ -252,6 +342,13 @@ export default function Home() {
 
   return (
     <div className="flex flex-col h-screen w-screen overflow-hidden bg-[#111B21]">
+      <Modal
+        isOpen={showAddModal}
+        onClose={() => setShowAddModal(false)}
+        type={activeTab}
+        onAdd={handleAddNew}
+      />
+      
       <div className="flex flex-1 min-h-0">
         {showList && (
           <div className={`flex flex-col ${isMobile ? 'flex-1' : 'w-[380px] flex-shrink-0'}`}>
@@ -260,13 +357,21 @@ export default function Home() {
           </div>
         )}
 
-        {showDetail && (
+        {showDetail && activeTab !== 'chats' && (
           <div className={`flex flex-col ${isMobile ? 'flex-1' : 'flex-1'} min-w-0`}>
+            {renderDetailHeader()}
             {renderDetailPanel() || renderEmptyState()}
           </div>
         )}
 
-        {!isMobile && mobileView === 'list' && activeTab !== 'chats' && (
+        {showDetail && activeTab === 'chats' && selectedContact && (
+          <div className={`flex flex-col ${isMobile ? 'flex-1' : 'flex-1'} min-w-0`}>
+            {renderDetailHeader()}
+            {renderDetailPanel() || renderEmptyState()}
+          </div>
+        )}
+
+        {!isMobile && mobileView === 'list' && (
           <div className="flex flex-col flex-1 min-w-0">
             {renderEmptyState()}
           </div>
