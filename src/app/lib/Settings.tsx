@@ -217,7 +217,7 @@ export function Settings({ profile, onUpdateProfile, onExitGroup, onExitCommunit
     }
 
     if (showModal === 'help') {
-      const helpMessage = `Hi, I need help with ChatFlow app.\n\nName: ${profile.name}\nPhone: ${profile.phone}`;
+      const helpMessage = "Hi, I need help with ChatFlow app.\n\nName: " + profile.name + "\nPhone: " + profile.phone;
       return (
         <div className="fixed inset-0 z-50 flex items-center justify-center">
           <div className="absolute inset-0 bg-black/60" onClick={() => setShowModal(null)} />
@@ -234,7 +234,7 @@ export function Settings({ profile, onUpdateProfile, onExitGroup, onExitCommunit
               </button>
               <button 
                 onClick={() => {
-                  window.open(`mailto:support@chatflow.app?subject=ChatFlow Help&body=${encodeURIComponent(helpMessage)}`, '_blank');
+                  window.open("mailto:support@chatflow.app?subject=ChatFlow Help&body=" + encodeURIComponent(helpMessage), '_blank');
                 }}
                 className="w-full p-3 text-left text-white bg-[#111B21] rounded-lg hover:bg-[#2F3C43] transition-colors"
               >
@@ -260,7 +260,7 @@ export function Settings({ profile, onUpdateProfile, onExitGroup, onExitCommunit
           <div className="absolute inset-0 bg-black/60" onClick={() => setExitGroupId(null)} />
           <div className="relative bg-[#202C33] rounded-lg w-full max-w-md mx-4 p-4">
             <h2 className="text-lg font-semibold text-white mb-2">Exit Group</h2>
-            <p className="text-[#667781] mb-4">Are you sure you want to exit "{group?.name}"?</p>
+            <p className="text-[#667781] mb-4">Are you sure you want to exit &quot;{group?.name}&quot;?</p>
             <div className="flex gap-3">
               <button
                 onClick={() => setExitGroupId(null)}
@@ -287,7 +287,7 @@ export function Settings({ profile, onUpdateProfile, onExitGroup, onExitCommunit
           <div className="absolute inset-0 bg-black/60" onClick={() => setLeaveCommunityId(null)} />
           <div className="relative bg-[#202C33] rounded-lg w-full max-w-md mx-4 p-4">
             <h2 className="text-lg font-semibold text-white mb-2">Leave Community</h2>
-            <p className="text-[#667781] mb-4">Are you sure you want to leave "{community?.name}"?</p>
+            <p className="text-[#667781] mb-4">Are you sure you want to leave &quot;{community?.name}&quot;?</p>
             <div className="flex gap-3">
               <button
                 onClick={() => setLeaveCommunityId(null)}
