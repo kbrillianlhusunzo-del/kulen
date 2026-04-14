@@ -1,4 +1,4 @@
-import { ChatData } from './types';
+import { ChatData, Channel, Community, Group } from './types';
 
 export const chatData: ChatData = {
   contacts: [
@@ -42,3 +42,28 @@ export const chatData: ChatData = {
     ],
   },
 };
+
+export const channels: Channel[] = [
+  { id: 1, name: "Tech News", description: "Latest technology news and updates", subscribers: 12500, lastBroadcast: "2 hours ago" },
+  { id: 2, name: "Daily Tips", description: "Productivity tips every day", subscribers: 8900, lastBroadcast: "5 hours ago" },
+  { id: 3, name: "Design Weekly", description: "Design inspiration and resources", subscribers: 5600, lastBroadcast: "Yesterday" },
+  { id: 4, name: "Code Corner", description: "Programming tutorials", subscribers: 15200, lastBroadcast: "Yesterday" },
+  { id: 5, name: "Startup Insights", description: "Business and startup news", subscribers: 3200, lastBroadcast: "2 days ago" },
+];
+
+export const communities: Community[] = [
+  { id: 1, name: "Frontend Developers", members: 4500, groups: 12, description: "Web development community" },
+  { id: 2, name: "Open Source", members: 2800, groups: 8, description: "Open source projects" },
+  { id: 3, name: "Startup Founders", members: 1500, groups: 5, description: "Entrepreneurs and founders" },
+  { id: 4, name: "Data Science", members: 3200, groups: 10, description: "ML and data analytics" },
+  { id: 5, name: "Mobile App Dev", members: 2100, groups: 6, description: "iOS and Android development" },
+];
+
+export const groups: Group[] = [
+  { id: 1, name: "Family Group", participants: 8, lastActivity: "Now", admin: "You" },
+  { id: 2, name: "College Friends", participants: 15, lastActivity: "2 hours ago", admin: "Alex" },
+  { id: 3, name: "Project Alpha", participants: 6, lastActivity: "Yesterday", admin: "Sarah" },
+  { id: 4, name: "Weekend Plans", participants: 12, lastActivity: "Yesterday", admin: "Mike" },
+  { id: 5, name: "Book Club", participants: 10, lastActivity: "3 days ago", admin: "Emma" },
+  { id: 6, name: "Gym Buddies", participants: 4, lastActivity: "1 week ago", admin: "You" },
+];

@@ -21,3 +21,32 @@ export interface ChatData {
   contacts: Contact[];
   messages: Record<number, Message[]>;
 }
+
+export interface Channel {
+  id: number;
+  name: string;
+  description: string;
+  subscribers: number;
+  lastBroadcast: string;
+  image?: string;
+}
+
+export interface Community {
+  id: number;
+  name: string;
+  members: number;
+  groups: number;
+  description: string;
+  image?: string;
+}
+
+export interface Group {
+  id: number;
+  name: string;
+  participants: number;
+  lastActivity: string;
+  admin: string;
+  image?: string;
+}
+
+export type TabType = 'chats' | 'channels' | 'communities' | 'groups';
