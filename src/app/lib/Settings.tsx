@@ -1,0 +1,185 @@
+'use client';
+
+import { useState } from 'react';
+import type { UserProfile } from './types';
+
+interface SettingsProps {
+  profile: UserProfile;
+  onUpdateProfile: (profile: UserProfile) => void;
+  onExitGroup?: (groupId: number) => void;
+  onExitCommunity?: (communityId: number) => void;
+  groups: { id: number; name: string }[];
+  communities: { id: number; name: string }[];
+}
+
+export function Settings({ profile, onUpdateProfile, onExitGroup, onExitCommunity, groups, communities }: SettingsProps) {
+  const [showEditProfile, setShowEditProfile] = useState(false);
+  const [editName, setEditName] = useState(profile.name);
+  const [editPhone, setEditPhone] = useState(profile.phone);
+  const [editAbout, setEditAbout] = useState(profile.about);
+  const [exitGroupId, setExitGroupId] = useState<number | null>(null);
+  const [exitCommunityId, setExitCommunityId] = useState<number | null>(null);
+
+  const handleSaveProfile = () => {
+    onUpdateProfile({
+      ...profile,
+      name: editName,
+      phone: editPhone,
+      about: editAbout,
+    });
+    setShowEditProfile(false);
+  };
+
+  return (
+    <div className="flex-1 overflow-y-auto custom-scrollbar p-4">
+      <div className="flex flex-col items-center mb-6">
+        <div className="w-24 h-24 rounded-full bg-[#00A884] flex items-center justify-center text-white text-3xl font-bold mb-3">
+          {profile.name.charAt(0).toUpperCase()}
+        </div>
+        <h2 className="text-xl font-semibold text-white">{profile.name}</h2>
+        <p className="text-sm text-[#667781]">{profile.phone}</p>
+        <button
+          onClick={() => setShowEditProfile(true)}
+          className="mt-2 px-4 py-1.5 text-sm text-[#00A884] border border-[#00A884] rounded-full hover:bg-[#00A884]/10 transition-colors"
+        >
+          Edit Profile
+        </button>
+      </div>
+
+      <div className="space-y-4">
+        <div className="bg-[#202C33] rounded-lg p-4">
+          <h3 className="text-[#8696A1] text-sm mb-3">Account</h3>
+          <div className="space-y-3">
+            <div className="flex items-center justify-between">
+              <span className="text-white">{profile.name}</span>
+              <span className="text-xs text-[#667781]">Name</span>
+            </div>
+            <div className="flex items-center justify-between">
+              <span className="text-white">{profile.phone}</span>
+              <span className="text-xs text-[#667781]">Phone</span>
+            </div>
+            <div className="flex items-center justify-between">
+              <span className="text-white">{profile.about || 'Hey there! I am using ChatFlow'}</span>
+              <span className="text-xs text-[#667781]">About</span>
+            </div>
+          </div>
+        </div>
+
+        <div className="bg-[#202C33] rounded-lg p-4">
+          <h3 className="text-[#8696A1] text-sm mb-3">Settings</h3>
+          <div className="space-y-2">
+            <button className="flex items-center gap-3 w-full p-2 text-white hover:bg-[#2F3C43] rounded-lg transition-colors">
+              <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.659 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9" />
+              </svg>
+              <span>Notifications</span>
+            </button>
+            <button className="flex items-center gap-3 w-full p-2 text-white hover:bg-[#2F3C43] rounded-lg transition-colors">
+              <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
+              </svg>
+              <span>Privacy</span>
+            </button>
+            <button className="flex items-center gap-3 w-full p-2 text-white hover:bg-[#2F3C43] rounded-lg transition-colors">
+              <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
+              </svg>
+              <span>Help</span>
+            </button>
+          </div>
+        </div>
+
+        {groups.length > 0 && (
+          <div className="bg-[#202C33] rounded-lg p-4">
+            <h3 className="text-[#8696A1] text-sm mb-3">Exit Group</h3>
+            <div className="space-y-2">
+              {groups.map(group => (
+                <div key={group.id} className="flex items-center justify-between">
+                  <span className="text-white truncate">{group.name}</span>
+                  <button
+                    onClick={() => setExitGroupId(group.id)}
+                    className="text-xs text-red-500 hover:underline"
+                  >
+                    Exit
+                  </button>
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
+
+        {communities.length > 0 && (
+          <div className="bg-[#202C33] rounded-lg p-4">
+            <h3 className="text-[#8696A1] text-sm mb-3">Leave Community</h3>
+            <div className="space-y-2">
+              {communities.map(community => (
+                <div key={community.id} className="flex items-center justify-between">
+                  <span className="text-white truncate">{community.name}</span>
+                  <button
+                    onClick={() => setExitCommunityId(community.id)}
+                    className="text-xs text-red-500 hover:underline"
+                  >
+                    Leave
+                  </button>
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
+
+        <div className="bg-[#202C33] rounded-lg p-4">
+          <button className="flex items-center gap-3 w-full p-2 text-red-500 hover:bg-[#2F3C43] rounded-lg transition-colors">
+            <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />
+            </svg>
+            <span>Log Out</span>
+          </button>
+        </div>
+      </div>
+
+      {showEditProfile && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center">
+          <div className="absolute inset-0 bg-black/60" onClick={() => setShowEditProfile(false)} />
+          <div className="relative bg-[#202C33] rounded-lg w-full max-w-md mx-4 p-4">
+            <h2 className="text-lg font-semibold text-white mb-4">Edit Profile</h2>
+            <input
+              type="text"
+              value={editName}
+              onChange={(e) => setEditName(e.target.value)}
+              placeholder="Your name"
+              className="w-full px-4 py-3 mb-3 bg-[#111B21] text-white rounded-lg focus:outline-none focus:ring-2 focus:ring-[#00A884]"
+            />
+            <input
+              type="tel"
+              value={editPhone}
+              onChange={(e) => setEditPhone(e.target.value)}
+              placeholder="Phone number"
+              className="w-full px-4 py-3 mb-3 bg-[#111B21] text-white rounded-lg focus:outline-none focus:ring-2 focus:ring-[#00A884]"
+            />
+            <textarea
+              value={editAbout}
+              onChange={(e) => setEditAbout(e.target.value)}
+              placeholder="About"
+              className="w-full px-4 py-3 mb-3 bg-[#111B21] text-white rounded-lg focus:outline-none focus:ring-2 focus:ring-[#00A884] resize-none"
+              rows={2}
+            />
+            <div className="flex gap-3">
+              <button
+                onClick={() => setShowEditProfile(false)}
+                className="flex-1 py-3 text-white border border-[#2F3C43] rounded-lg hover:bg-[#2F3C43] transition-colors"
+              >
+                Cancel
+              </button>
+              <button
+                onClick={handleSaveProfile}
+                className="flex-1 py-3 bg-[#00A884] text-white rounded-lg hover:bg-[#00A884]/90 transition-colors"
+              >
+                Save
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}

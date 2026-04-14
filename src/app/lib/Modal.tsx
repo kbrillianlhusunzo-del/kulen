@@ -1,7 +1,7 @@
 'use client';
 
 import { useState, FormEvent } from 'react';
-import type { TabType, Contact, Channel, Community, Group } from './types';
+import type { TabType } from './types';
 
 interface ModalProps {
   isOpen: boolean;
@@ -26,18 +26,20 @@ export function Modal({ isOpen, onClose, type, onAdd }: ModalProps) {
     }
   };
 
-  const titles = {
+  const titles: Record<TabType, string> = {
     chats: 'New Chat',
     channels: 'New Channel',
     communities: 'New Community',
     groups: 'New Group',
+    settings: 'Settings',
   };
 
-  const placeholders = {
+  const placeholders: Record<TabType, string> = {
     chats: 'Enter phone number or name',
     channels: 'Channel name',
     communities: 'Community name',
     groups: 'Group name',
+    settings: '',
   };
 
   return (

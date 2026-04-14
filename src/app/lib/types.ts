@@ -49,4 +49,13 @@ export interface Group {
   image?: string;
 }
 
-export type TabType = 'chats' | 'channels' | 'communities' | 'groups';
+export interface UserProfile {
+  id: number;
+  name: string;
+  email: string;
+  phone: string;
+  about: string;
+  avatar: string | null;
+}
+
+export type TabType = 'chats' | 'channels' | 'communities' | 'groups' | 'settings';
